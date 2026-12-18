@@ -46,6 +46,73 @@ Fathom ──fathom-sync──▶ meetings/<date title>/{audio.mp3, transcript.t
 
 Speech recognition, diarisation, voice features and speech emotion run on your machine. Judgement of meaning (intent, tone, stance, answer quality) uses language models through OpenRouter, or a local model through Ollama if you want nothing to leave the machine.
 
+## How the analysis is done
+
+The method rests on one idea: no single signal about a conversation is reliable, so measure the same meeting several independent ways and only trust what they agree on.
+
+### 1. Establish who said what, and when
+
+The recorder's transcript gives words and names, but its timing is coarse and it sometimes credits a line to the wrong person. So each recording is transcribed again locally with word-level timestamps, and a diarisation model works out who is audibly speaking at each instant, including overlaps. Voice clusters are matched to names, then checked against a voiceprint built for each person across all meetings, and wrong names are corrected.
+
+Everything later depends on this step. Interruptions, reply gaps, talk time and voice measures are only as good as the speaker labels.
+
+### 2. Measure each turn in five independent layers
+
+| Layer | What it captures | How |
+|---|---|---|
+| Behaviour | Talk share, turn length, questions, interruptions, reply gaps, who follows whom | Counted from timing and text; no model judgement |
+| Voice | Pitch, loudness, pace, pauses, voice quality | Acoustic features, scored against each speaker's own baseline |
+| Speech emotion | Emotion categories, plus valence, arousal and dominance | Two separate speech models |
+| Language | Intent, tone, stance toward you, face threats, politeness markers | A language model reading each turn in context, plus rule-based markers |
+| Listening to the audio | How people sound, and where tension rises | An audio-capable model hearing the whole meeting in 5-minute chunks |
+
+A moment is flagged as important only when two or more layers mark it.
+
+### 3. Read exchanges, not just turns
+
+A single turn rarely shows respect, dismissal or a point being missed. Those appear across an exchange. So four further analyses work on matched sequences:
+
+- **Answers.** Each question put to you, your reply, and the next two turns: did you answer it, was the answer first, was it the right length, and how did the asker react?
+- **Listening.** Someone makes a point, you reply, they speak again: did you show you understood, did you engage with it, and did they then restate their point (a sign of not feeling heard)?
+- **Landing.** For each of your substantive turns, what happened next: confusion, challenge, being built on, or the idea being repeated later by someone else.
+- **Relationships.** A stronger model reads each whole meeting and scores a fixed list of stances for every pair in both directions (respect, trust, dismissal, mentoring and so on), records each exchange with how it ended and how you responded, and notes the feelings it infers, each with turn numbers as evidence.
+
+### 4. Compare with the right baseline
+
+A raw number means little. Three comparisons make it mean something.
+
+- **Against your team.** Your framing, hedging, clarity and listening are scored the same way as your colleagues'. A habit everyone shares is culture, not your problem.
+- **Against how each person treats everyone else.** If a colleague interrupts you often, the question is whether they interrupt everyone often.
+- **Against a fair share of the room.** Talk time is divided by an equal split among active speakers, so 1.0 means a fair share whether the meeting has three people or eight.
+
+### 5. Follow it over time
+
+Each measure is reduced to one value per meeting, so long meetings do not dominate, then averaged over a trailing two-week window stepped weekly, with an uncertainty band from resampling meetings. Trends are re-tested with meeting type and size held constant, to separate a real change from a change in which meetings you attended. Change-point detection marks the weeks where several measures shift together; those become the phases of the story.
+
+### 6. Link behaviour to outcome
+
+This is what turns description into advice. Because every exchange has an outcome, the pipeline can count which of your own moves worked:
+
+- which responses to pushback helped or hurt (asking a question, offering an alternative, going quiet);
+- which ways of opening a turn got it built on, challenged or met with confusion;
+- which kinds of answer satisfied the person who asked.
+
+The advice is then drawn from your own record, not from general rules about communication.
+
+### 7. Write the findings, with evidence for every claim
+
+A person or an agent reads the tables, and optionally a close reading of each transcript, and writes the findings. Each claim must point at a meeting and a turn. The report cuts a clip of up to 45 seconds for each, and shows it with the transcript excerpt, so the reader can hear the moment and judge the claim.
+
+A verification step then checks that every claim has evidence, every clip plays, every quoted phrase really appears in a transcript, and nothing comes from an excluded meeting.
+
+### 8. Measure how far to trust it
+
+The judgements come from models, so the pipeline measures their reliability: a subset of meetings is labelled again by a second model and by a stronger model, and the agreement is reported. In the original run the agreement was moderate, which is why the documentation says to trust the direction of a finding more than its exact percentage.
+
+### What this method cannot do
+
+It finds patterns in what was said and how. It does not see what happened outside the recorded meetings, it cannot prove why something happened, and it rests on a few dozen meetings labelled mostly by one model. Treat its output as a well-evidenced starting point for reflection, and listen to the clips before you believe a claim.
+
 ## Quick start
 
 Prerequisites, in short: macOS on Apple Silicon, Python 3.12 with [uv](https://docs.astral.sh/uv/), ffmpeg, Node 20+ and Google Chrome (for the Fathom download), a Hugging Face token, and an OpenRouter key. Details and alternatives are in [docs/SETUP.md](docs/SETUP.md).
