@@ -4,27 +4,75 @@ Analyse how one person communicates across their recorded meetings, with an audi
 
 You point it at a folder of meeting recordings and transcripts. It tells you how much you speak, how your points land, how each colleague treats you and you them, how that changed week by week, and which moments mattered. The output is a set of tables and a private HTML report with play buttons.
 
-It was built for meetings recorded with Fathom, and it includes the code to download them. Any recorder works if you put its files in the same folder layout.
+| | |
+|---|---|
+| **Status** | Early release. Built and run on one project of 28 meetings; not yet re-run end to end from a fresh clone |
+| **Runs on** | macOS with Apple Silicon (the transcription step uses MLX), Python 3.12 |
+| **Recorder** | Built for Fathom, with the download code included. Any recorder works if you use the same folder layout |
+| **Cost** | About 7 USD of cloud model calls for 28 meetings; the local stages take roughly a night |
+| **Licence** | MIT |
 
 > **Privacy first.** Meeting recordings contain other people's words and often client material. This repository holds code only. Recordings, transcripts, results, reports, your config and your keys are all git-ignored. Read [docs/PRIVACY.md](docs/PRIVACY.md) before you run anything on real meetings.
 
-## What you can do with it
+## Contents
 
-| Question | Where it comes from |
+- [What you can find out](#what-you-can-find-out)
+- [Quick start](#quick-start)
+- [How the pipeline fits together](#how-the-pipeline-fits-together)
+- [Technology used](#technology-used)
+- [How the analysis is done](#how-the-analysis-is-done)
+- [Limits](#limits)
+- [Documentation](#documentation)
+- [Repository layout](#repository-layout)
+
+## What you can find out
+
+| Question | Script |
 |---|---|
 | How much do I speak, against a fair share of the room? | `behaviour.py`, `fuse.py` |
 | Do I answer the question I was asked, first, at the right length? | `answers.py` |
 | When someone makes a point, do I show I understood it? | `listening.py` |
 | How do I frame, structure and hedge what I say, against the team? | `language.py`, `landing.py` |
 | Which of my ideas get picked up later, and by whom? | `network.py` |
-| How does each colleague treat me, and how do I treat them? | `relational.py`, `context.py`, `people.py` |
+| How does each colleague treat me, and how do I treat them? | `relational.py`, `people.py` |
 | Is that me, or is it how the team treats everyone? | `context.py` |
 | Which of my responses to pushback help, and which hurt? | `relational.py` |
 | How do I sound: pitch, pace, emotion? | `prosody.py`, `ser.py`, `audio_scan.py` |
 | How did all of this change week by week? | `evolution.py` |
 | What were the pivotal moments? | `fuse.py`, `top_moments.py` |
 
-## How it works
+## Quick start
+
+You need: uv, ffmpeg, a Hugging Face token and an OpenRouter key. For the Fathom download you also need Node 20+ and Google Chrome. Details are in [docs/SETUP.md](docs/SETUP.md).
+
+```bash
+git clone https://github.com/indrajithi/meeting-analysis.git
+cd meeting-analysis/analysis
+
+# 1. Environment, keys, config
+uv sync
+cp .env.example .env && chmod 600 .env        # add HF_TOKEN and OPENROUTER_API_KEY
+cp config.example.toml config.toml            # say who you are and who your team is
+
+# 2. Local models (about 10 GB)
+cd scripts && uv run python fetch_models.py
+
+# 3. Meetings: download yours (docs/FATHOM.md) or copy the synthetic sample
+mkdir -p ../../meetings && cp -R ../../examples/meetings/* ../../meetings/
+
+# 4. Parse the transcripts
+uv run python ingest.py && uv run python politeness.py
+
+# 5. Everything else: four workers, then fusion and the judged layers (hours; use tmux or nohup)
+mkdir -p ../work/logs && ./watchdog.sh && ./post.sh
+
+# 6. Write work/findings.json (docs/REPORTS.md), then build and check the report
+uv run python report.py && uv run python verify.py
+```
+
+The bundled sample has a transcript but no audio, so it only exercises step 4. Steps 5 and 6 need real recordings. [docs/PIPELINE.md](docs/PIPELINE.md) explains every stage and how to run one meeting on its own first.
+
+## How the pipeline fits together
 
 ```
 Fathom ──fathom-sync──▶ meetings/<date title>/{audio.mp3, transcript.txt, meta.json}
@@ -44,7 +92,48 @@ Fathom ──fathom-sync──▶ meetings/<date title>/{audio.mp3, transcript.t
               report.py ──▶ report/index.html + clips   ──▶ verify.py
 ```
 
-Speech recognition, diarisation, voice features and speech emotion run on your machine. Judgement of meaning (intent, tone, stance, answer quality) uses language models through OpenRouter, or a local model through Ollama if you want nothing to leave the machine.
+## Technology used
+
+### Models
+
+| Job | Model | Runs |
+|---|---|---|
+| Speech to text, word timestamps | `mlx-community/whisper-large-v3-turbo` | Locally (MLX) |
+| Word alignment | `facebook/wav2vec2-base-960h` | Locally |
+| Speaker diarisation and voiceprints | `pyannote/speaker-diarization-community-1` | Locally |
+| Speech emotion, categories | `emotion2vec/emotion2vec_plus_large` | Locally |
+| Speech emotion, valence, arousal, dominance | `MERaLiON/MERaLiON-SER-v1` | Locally |
+| Text embeddings (idea uptake, restatement) | `BAAI/bge-m3` | Locally |
+| Turn labels, answers, listening, language | `deepseek/deepseek-v4.1-flash` | OpenRouter |
+| Whole-meeting relational reads, label cross-check | `deepseek/deepseek-v4-pro` | OpenRouter |
+| Listening to the audio | `google/gemini-3.5-flash-lite`, with a stronger Gemini model on the top moments | OpenRouter |
+| Local label cross-check | Gemma 4 through Ollama, 16k context | Locally |
+
+The cloud and local language models are set in `config.toml`; swap in any model your accounts can serve.
+
+### Libraries and tools
+
+| Purpose | Tool |
+|---|---|
+| Transcription and diarisation pipeline | `mlx-whisperx`, `pyannote.audio` |
+| Voice features | openSMILE (eGeMAPS v02), librosa |
+| Speech emotion runtimes | FunASR, Transformers |
+| Politeness and linguistic coordination | ConvoKit |
+| Embeddings | sentence-transformers |
+| Change points | ruptures (PELT) |
+| Regressions and confidence intervals | statsmodels |
+| Tables and storage | pandas, Parquet (pyarrow) |
+| Model calls | OpenAI-compatible client, against OpenRouter or Ollama |
+| Audio conversion and clips | ffmpeg |
+| Fathom download | Node, Playwright driving your own Chrome |
+| Environment | uv, Python 3.12 |
+
+### Design choices
+
+- **Local first.** Audio never leaves the machine except in the audio-listening stages. Text goes to the cloud only for the judged layers, through providers that state zero data retention.
+- **One script per stage, files between them.** Each stage reads and writes Parquet or JSON under `analysis/work/`, skips work already done, and can be re-run alone.
+- **No names in code.** Who the analysis is about, the team and the meeting types live in `config.toml`.
+- **A spending cap.** `budget.py` checks cloud spend before each paid stage.
 
 ## How the analysis is done
 
@@ -165,39 +254,18 @@ An illustrative finding: *"When you go quiet after being cut off, it costs you."
 5. **Step 7** counts every time you withdrew, and how often that helped or hurt.
 6. **Step 8** attaches the clip, so you can hear the moment yourself.
 
-### What this method cannot do
+## Limits
 
 - **It does not see outside the recorded meetings:** side conversations, messages, workload.
 - **It finds correlations, not causes.** It can show that a move tends to go badly, not prove why.
-- **It rests on a few dozen meetings**, labelled mostly by one model.
+- **It rests on a few dozen meetings, labelled mostly by one model.** A second model agreed with it only moderately, so trust directions more than exact percentages.
 - **It reads behaviour, not intent.** A colleague scored as "dismissive" may simply have been short of time.
+- **Speaker labels are noisy** when several people share one microphone. `speaker_id.py` corrects many, not all.
+- **The findings are written by a person or an agent**, from the tables. The pipeline produces evidence, not the story.
+- **The Fathom downloader automates the web app with your own login.** Check Fathom's terms before you use it, and expect it to break when the app's pages change.
+- **Tested on macOS with Apple Silicon only.**
 
 Treat the output as a well-evidenced starting point for reflection. Listen to the clip before you believe a claim.
-
-## Quick start
-
-Prerequisites, in short: macOS on Apple Silicon, Python 3.12 with [uv](https://docs.astral.sh/uv/), ffmpeg, Node 20+ and Google Chrome (for the Fathom download), a Hugging Face token, and an OpenRouter key. Details and alternatives are in [docs/SETUP.md](docs/SETUP.md).
-
-```bash
-git clone https://github.com/indrajithi/meeting-analysis.git
-cd meeting-analysis
-
-# 1. Python environment and models (about 10 GB of model files)
-cd analysis
-uv sync
-cp .env.example .env && chmod 600 .env        # add HF_TOKEN and OPENROUTER_API_KEY
-cp config.example.toml config.toml            # say who you are and who your team is
-cd scripts && uv run python fetch_models.py && cd ../..
-
-# 2. Get your meetings (see docs/FATHOM.md), or try the bundled synthetic sample
-mkdir -p meetings && cp -R examples/meetings/* meetings/
-
-# 3. Parse the transcripts
-cd analysis/scripts
-uv run python ingest.py
-```
-
-The sample has no audio, so it only exercises the text stages. With real meetings, continue with the full run in [docs/PIPELINE.md](docs/PIPELINE.md): three long-running workers, then `post.sh`, then the report.
 
 ## Documentation
 
@@ -207,7 +275,7 @@ The sample has no audio, so it only exercises the text stages. With real meeting
 | [docs/FATHOM.md](docs/FATHOM.md) | Downloading recordings and transcripts from Fathom; using another recorder |
 | [docs/PIPELINE.md](docs/PIPELINE.md) | Every stage: what it does, how to run it, what it writes, time and cost |
 | [docs/DATA.md](docs/DATA.md) | The output tables and their columns |
-| [docs/REPORTS.md](docs/REPORTS.md) | Building the report, the evidence rule, the checks, and writing your own analyses |
+| [docs/REPORTS.md](docs/REPORTS.md) | Building the report, the evidence rule, the checks, and recipes for further reports |
 | [docs/PRIVACY.md](docs/PRIVACY.md) | What leaves your machine, consent, and what never to commit |
 
 ## Repository layout
@@ -228,27 +296,6 @@ meetings/               Your recordings (git-ignored, created by you)
 analysis/work/          All outputs (git-ignored)
 analysis/report/        The built report (git-ignored)
 ```
-
-## Cost and time
-
-On a 32 GB M1 Pro, for 28 meetings (about 20 hours of audio):
-
-- Local stages took roughly one night.
-- Cloud stages cost about 7 USD through OpenRouter with the default models.
-- `budget.py` stops cloud stages when your cap is reached.
-
-## Limits you should know
-
-- **One model made most of the judgements.** A second, local model agreed with it only moderately (61% on intent, 82% on tone, on 101 turns). Trust directions more than exact percentages.
-- **Speaker labels are noisy** when several people share one microphone. `speaker_id.py` corrects many, not all.
-- **It finds correlations in a small number of meetings.** It does not prove why something happened.
-- **Findings are written by a person or an agent**, from the tables. The pipeline produces evidence; it does not write the story for you.
-- **Tested on macOS with Apple Silicon only.** The speech recognition step uses MLX.
-- **The Fathom downloader automates the web app.** It will break when the app's pages change.
-
-## What is not included
-
-The original project also had several follow-up reports (relationships, personality, action plan, a practice course). They were written by hand around one person's meetings and name real colleagues, so they are not published. [docs/REPORTS.md](docs/REPORTS.md) describes how each was built from the tables so you can make your own.
 
 ## Licence
 
