@@ -14,6 +14,10 @@ You point it at a folder of meeting recordings and transcripts. It tells you how
 
 > **Privacy first.** Meeting recordings contain other people's words and often client material. This repository holds code only. Recordings, transcripts, results, reports, your config and your keys are all git-ignored. Read [docs/PRIVACY.md](docs/PRIVACY.md) before you run anything on real meetings.
 
+![Example report page: a headline, a weekly chart, key figures, and findings that open to an audio clip with its transcript excerpt](docs/images/report-example.png)
+
+*What a report looks like. This example is built from the bundled made-up meeting with invented numbers and synthetic speech; it contains no real recordings or results.*
+
 ## Contents
 
 - [What you can find out](#what-you-can-find-out)
