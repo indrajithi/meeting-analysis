@@ -121,3 +121,7 @@ On a 32 GB M1 Pro, for 28 meetings (about 20 hours of audio):
 ## What is not included
 
 The original project also had several follow-up reports (relationships, personality, action plan, a practice course). They were written by hand around one person's meetings and name real colleagues, so they are not published. [docs/REPORTS.md](docs/REPORTS.md) describes how each was built from the tables so you can make your own.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). The models and libraries the pipeline downloads have their own licences and terms.
