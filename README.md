@@ -47,61 +47,59 @@ No single signal about a conversation is reliable. So each meeting is measured s
 | 8. Findings with evidence | A person or an agent writes the findings; every claim must point at a turn, shown as a clip with its transcript |
 | 9. Reliability | A second and a stronger model re-label some meetings, and the agreement is reported |
 
-### How the pieces connect
+### How the technology connects
 
 ```mermaid
 flowchart TD
-    F["Recorded meetings<br/>(Fathom or any recorder)"] -->|fathom-sync| M["meetings/<br/>audio, transcript, metadata"]
+    FA["Fathom web app<br/>recordings and transcripts"]
+    PW["Playwright + Chrome<br/>downloads video and transcript"]
+    FF["ffmpeg<br/>video to mono MP3, then 16 kHz audio"]
+    FA --> PW --> FF
 
-    M --> ING["Parse transcripts<br/>ingest.py"]
-    M --> DIA["Transcribe again, separate voices, fix names<br/>diarize.py, time_untimed.py, speaker_id.py"]
-    ING --> T["Timed turns: who said what, when"]
-    DIA --> T
-
-    subgraph L["Five layers per turn"]
+    subgraph SP["Speech, on your machine"]
         direction LR
-        B["Behaviour<br/>behaviour.py, politeness.py"]
-        P["Voice<br/>prosody.py"]
-        S["Speech emotion<br/>ser.py"]
-        X["Language labels<br/>llm_label.py"]
-        A["Audio listening<br/>audio_scan.py"]
+        WH["Whisper large v3 turbo (MLX)<br/>speech to text"]
+        WV["wav2vec2<br/>timing for every word"]
+        PY["pyannote<br/>who is speaking, voiceprints"]
+        WH --> WV --> PY
     end
-    T --> L
+    FF --> SP
 
-    L --> FU["Fused tables<br/>fuse.py"]
+    TU[("Timed turns<br/>pandas + Parquet")]
+    SP --> TU
 
-    subgraph J["Judged layers"]
+    subgraph LO["Signals, on your machine"]
         direction LR
-        Q["Answers<br/>answers.py"]
-        LI["Listening<br/>listening.py"]
-        LA["Language<br/>language.py"]
-        LD["Landing<br/>landing.py"]
-        R["Relationships<br/>relational.py"]
-        TM["Top moments<br/>top_moments.py"]
+        OS["openSMILE, librosa<br/>pitch, loudness, pace"]
+        EM["emotion2vec+, MERaLiON-SER<br/>emotion in the voice"]
+        CK["ConvoKit<br/>politeness, coordination"]
+        BG["bge-m3 embeddings<br/>whose ideas get repeated"]
     end
-    FU --> J
 
-    subgraph C["Context and time"]
+    subgraph LM["Language and audio models"]
         direction LR
-        N["Idea uptake<br/>network.py"]
-        CX["Baselines and trends<br/>context.py"]
-        EV["Weekly timeline<br/>evolution.py"]
-        PE["Per-person dossiers<br/>people.py"]
+        DS["DeepSeek via OpenRouter<br/>or Gemma via Ollama<br/>labels, answers, listening,<br/>language, relationships"]
+        GE["Gemini audio via OpenRouter<br/>listens to the recording"]
     end
-    FU --> C
-    J --> C
 
-    C --> W["Findings written by a person or an agent<br/>findings.json: each claim points at a turn"]
-    J --> W
-    W --> REP["Report with audio clips<br/>report.py, clips.py"]
-    M -. audio for clips .-> REP
-    REP --> V["Checks<br/>verify.py"]
+    TU --> LO
+    TU --> LM
+    FF -. audio .-> LO
+    FF -. audio .-> GE
 
-    L -. second and stronger model .-> K["Reliability<br/>compare_labels.py"]
-    K -.-> REP
+    FU[("Fused tables<br/>pandas + Parquet")]
+    LO --> FU
+    LM --> FU
+
+    ST["statsmodels, ruptures<br/>baselines, trends, change points"]
+    FU --> ST
+
+    RP["HTML report<br/>charts, findings, ffmpeg audio clips"]
+    ST --> RP
+    FU --> RP
 ```
 
-Solid arrows are data flowing from one stage to the next; dotted arrows are supporting inputs. Local stages are everything down to the fused tables except the language labels and audio listening, which use cloud models by default.
+Each box is a technology and the job it does. Everything runs on your machine except the two boxes that go through OpenRouter, and the text models there can be replaced by Gemma running locally.
 
 The full method, with a worked example, is in [docs/METHOD.md](docs/METHOD.md).
 
