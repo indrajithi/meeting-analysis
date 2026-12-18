@@ -48,70 +48,131 @@ Speech recognition, diarisation, voice features and speech emotion run on your m
 
 ## How the analysis is done
 
-The method rests on one idea: no single signal about a conversation is reliable, so measure the same meeting several independent ways and only trust what they agree on.
+**The idea in one line:** no single signal about a conversation is reliable, so the same meeting is measured several independent ways, and a finding is trusted only when they agree and you can hear it in the audio.
 
-### 1. Establish who said what, and when
+### At a glance
 
-The recorder's transcript gives words and names, but its timing is coarse and it sometimes credits a line to the wrong person. So each recording is transcribed again locally with word-level timestamps, and a diarisation model works out who is audibly speaking at each instant, including overlaps. Voice clusters are matched to names, then checked against a voiceprint built for each person across all meetings, and wrong names are corrected.
+| Step | Question it answers |
+|---|---|
+| 1. Who said what, and when | Can we trust the speaker labels and timing? |
+| 2. Five layers per turn | What happened, measured five different ways? |
+| 3. Exchanges | What happened *between* people? |
+| 4. Idea uptake and ownership | Do your ideas travel, and do you end up owning work? |
+| 5. Baselines | Is this you, or is it the team and the room? |
+| 6. Change over time | When did things shift? |
+| 7. Behaviour to outcome | Which of your own moves work? |
+| 8. Findings with evidence | Can a reader check each claim? |
+| 9. Reliability | How far should anyone trust this? |
 
-Everything later depends on this step. Interruptions, reply gaps, talk time and voice measures are only as good as the speaker labels.
+### 1. Who said what, and when
 
-### 2. Measure each turn in five independent layers
+The recorder's transcript has the words and the names. Its timing is coarse, and it sometimes credits a line to the wrong person.
 
-| Layer | What it captures | How |
+So each recording goes through three local steps:
+
+1. **Transcribe again** with a timestamp on every word.
+2. **Diarise:** work out who is audibly speaking at each instant, including when two people overlap.
+3. **Correct the names:** build a voiceprint for each person across all meetings, and fix turns the transcript labelled wrongly.
+
+Every later step depends on this one. Interruptions, reply gaps, talk time and voice measures are only as good as the speaker labels.
+
+### 2. Five independent layers per turn
+
+| Layer | What it captures | How it is measured |
 |---|---|---|
-| Behaviour | Talk share, turn length, questions, interruptions, reply gaps, who follows whom | Counted from timing and text; no model judgement |
-| Voice | Pitch, loudness, pace, pauses, voice quality | Acoustic features, scored against each speaker's own baseline |
-| Speech emotion | Emotion categories, plus valence, arousal and dominance | Two separate speech models |
-| Language | Intent, tone, stance toward you, face threats, politeness markers | A language model reading each turn in context, plus rule-based markers |
-| Listening to the audio | How people sound, and where tension rises | An audio-capable model hearing the whole meeting in 5-minute chunks |
+| Behaviour | Talk share, turn length, questions, interruptions, reply gaps | Counted from timing and text. No model judgement |
+| Voice | Pitch, loudness, pace, pauses | Acoustic features, compared with that speaker's own normal |
+| Speech emotion | Emotion, plus how positive, energetic and dominant the voice is | Two separate speech models |
+| Language | Intent, tone, stance toward you, face threats, politeness | A language model reading each turn in context, plus rule-based markers |
+| The audio itself | How people sound; where tension rises | An audio-capable model listening in 5-minute chunks |
 
-A moment is flagged as important only when two or more layers mark it.
+**A moment counts as important only when two or more layers flag it.** A sharp word that the voice does not back up is treated with caution, and so is a raised voice over friendly words.
 
-### 3. Read exchanges, not just turns
+### 3. Exchanges, not just turns
 
-A single turn rarely shows respect, dismissal or a point being missed. Those appear across an exchange. So four further analyses work on matched sequences:
+One turn rarely shows respect, dismissal or a missed point. Those show up across an exchange. Four analyses look at matched sequences.
 
-- **Answers.** Each question put to you, your reply, and the next two turns: did you answer it, was the answer first, was it the right length, and how did the asker react?
-- **Listening.** Someone makes a point, you reply, they speak again: did you show you understood, did you engage with it, and did they then restate their point (a sign of not feeling heard)?
-- **Landing.** For each of your substantive turns, what happened next: confusion, challenge, being built on, or the idea being repeated later by someone else.
-- **Relationships.** A stronger model reads each whole meeting and scores a fixed list of stances for every pair in both directions (respect, trust, dismissal, mentoring and so on), records each exchange with how it ended and how you responded, and notes the feelings it infers, each with turn numbers as evidence.
+| Analysis | The sequence it looks at | What it asks |
+|---|---|---|
+| **Answers** | A question to you → your reply → the next two turns | Did you answer it? Was the answer in your first sentence? Was the length right? How did the asker react? |
+| **Listening** | Someone's point → your reply → what they say next | Did you show you understood? Did you engage with it? Did they have to repeat themselves? |
+| **Landing** | One of your substantive turns → what follows | Was there confusion or a challenge? Did someone build on it? |
+| **Relationships** | The whole meeting | For each pair, in both directions: respect, trust, dismissal, mentoring and more. For each exchange: how it ended and how you responded |
 
-### 4. Compare with the right baseline
+Each reading comes with turn numbers, so it can be checked against the recording.
 
-A raw number means little. Three comparisons make it mean something.
+### 4. Idea uptake and ownership
 
-- **Against your team.** Your framing, hedging, clarity and listening are scored the same way as your colleagues'. A habit everyone shares is culture, not your problem.
-- **Against how each person treats everyone else.** If a colleague interrupts you often, the question is whether they interrupt everyone often.
-- **Against a fair share of the room.** Talk time is divided by an equal split among active speakers, so 1.0 means a fair share whether the meeting has three people or eight.
+Two measures do not depend on how any turn was labelled.
 
-### 5. Follow it over time
+- **Idea uptake.** Every substantive turn is turned into an embedding. If someone else says something very similar later, in the same meeting or within two weeks, the idea is counted as picked up. Comparing your rate with your colleagues' shows whether your ideas travel, and who carries them.
+- **Ownership.** Action items in each transcript are counted by who they follow. Your share, against a fair share, shows whether you end up owning work. In practice this moved earlier than talk time did, so it is a useful early signal.
 
-Each measure is reduced to one value per meeting, so long meetings do not dominate, then averaged over a trailing two-week window stepped weekly, with an uncertainty band from resampling meetings. Trends are re-tested with meeting type and size held constant, to separate a real change from a change in which meetings you attended. Change-point detection marks the weeks where several measures shift together; those become the phases of the story.
+### 5. Compare with the right baseline
 
-### 6. Link behaviour to outcome
+A raw number means little. Three comparisons give it meaning.
 
-This is what turns description into advice. Because every exchange has an outcome, the pipeline can count which of your own moves worked:
+| Comparison | Why | Illustrative example |
+|---|---|---|
+| **Against your team** | A habit everyone shares is culture, not your problem | You hedge in half your statements; your colleagues in a third |
+| **Against how each person treats everyone else** | Separates "they are hard on me" from "they are like that with everyone" | A colleague interrupts you twice as often as they interrupt others |
+| **Against a fair share of the room** | Meeting sizes vary | Talk time is divided by an equal split, so 1.0 is a fair share in a room of three or of eight |
 
-- which responses to pushback helped or hurt (asking a question, offering an alternative, going quiet);
-- which ways of opening a turn got it built on, challenged or met with confusion;
-- which kinds of answer satisfied the person who asked.
+### 6. Follow it over time
 
-The advice is then drawn from your own record, not from general rules about communication.
+1. Each measure is reduced to **one value per meeting**, so long meetings do not dominate.
+2. Those are averaged over a **trailing two-week window**, stepped weekly, with an uncertainty band.
+3. Trends are **re-tested with meeting type and size held constant**. This separates a real change in you from a change in which meetings you attended.
+4. **Change-point detection** marks the weeks where several measures shift together. Those weeks become the phases of the story.
 
-### 7. Write the findings, with evidence for every claim
+### 7. Link behaviour to outcome
 
-A person or an agent reads the tables, and optionally a close reading of each transcript, and writes the findings. Each claim must point at a meeting and a turn. The report cuts a clip of up to 45 seconds for each, and shows it with the transcript excerpt, so the reader can hear the moment and judge the claim.
+This step turns description into advice. Every exchange has an outcome, so the pipeline can count which of your own moves worked.
 
-A verification step then checks that every claim has evidence, every clip plays, every quoted phrase really appears in a transcript, and nothing comes from an excluded meeting.
+| What is counted | Illustrative result |
+|---|---|
+| Your responses to pushback, by whether they helped or hurt | Committing out loud helped most times; going quiet almost never did |
+| How you opened a turn, by what happened next | Outcome-first turns were rarely challenged; problem-first turns often caused confusion |
+| The kind of answer you gave, by the asker's reaction | Partial answers got a bad reaction twice as often as direct ones |
 
-### 8. Measure how far to trust it
+The advice comes from your own record, not from general rules about communication.
 
-The judgements come from models, so the pipeline measures their reliability: a subset of meetings is labelled again by a second model and by a stronger model, and the agreement is reported. In the original run the agreement was moderate, which is why the documentation says to trust the direction of a finding more than its exact percentage.
+### 8. Write the findings, with evidence for every claim
+
+The pipeline produces tables. It does not write the story.
+
+1. A person or an agent reads the tables, and optionally a close reading of each transcript.
+2. They write each finding as a claim, with its numbers.
+3. **Every claim must point at a meeting and a turn.** A claim with no evidence is dropped.
+4. The report cuts an audio clip of up to 45 seconds for each, and shows it beside the transcript excerpt.
+
+A verification step then fails the report if a claim lacks evidence, a clip does not play, a quoted phrase is not in any transcript, or anything comes from an excluded meeting.
+
+### 9. Measure how far to trust it
+
+The judgements come from models, so their reliability is measured. A few meetings are labelled again by a second model and by a stronger one, and the agreement is reported.
+
+In the original run the agreement was moderate: 61% on intent and 82% on tone. So trust the direction of a finding more than its exact percentage, and always give the count behind a percentage.
+
+### One finding, traced through the steps
+
+An illustrative finding: *"When you go quiet after being cut off, it costs you."*
+
+1. **Step 1** establishes that someone started speaking over you and that you stopped within 1.5 seconds.
+2. **Step 2** shows your next turns in that meeting getting shorter, with nothing unusual in your voice.
+3. **Step 3** records the exchange as a challenge, your response as "withdrew", and the effect as "hurt".
+4. **Step 5** checks that this colleague cuts others off less often than they cut you off.
+5. **Step 7** counts every time you withdrew, and how often that helped or hurt.
+6. **Step 8** attaches the clip, so you can hear the moment yourself.
 
 ### What this method cannot do
 
-It finds patterns in what was said and how. It does not see what happened outside the recorded meetings, it cannot prove why something happened, and it rests on a few dozen meetings labelled mostly by one model. Treat its output as a well-evidenced starting point for reflection, and listen to the clips before you believe a claim.
+- **It does not see outside the recorded meetings:** side conversations, messages, workload.
+- **It finds correlations, not causes.** It can show that a move tends to go badly, not prove why.
+- **It rests on a few dozen meetings**, labelled mostly by one model.
+- **It reads behaviour, not intent.** A colleague scored as "dismissive" may simply have been short of time.
+
+Treat the output as a well-evidenced starting point for reflection. Listen to the clip before you believe a claim.
 
 ## Quick start
 
