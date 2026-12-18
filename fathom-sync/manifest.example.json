@@ -1,0 +1,13 @@
+[
+  {
+    "title": "Weekly Product Sync",
+    "date": "2026-01-05",
+    "duration_mins": 42,
+    "call_url": "https://fathom.video/calls/123456789"
+  },
+  {
+    "title": "Customer Onboarding Review",
+    "date": "2026-01-07",
+    "share_url": "https://fathom.video/share/EXAMPLE_SHARE_TOKEN"
+  }
+]

@@ -1,0 +1,75 @@
+{
+  "note": "What the report must deliver. verify.py checks each item against the built report and the pipeline outputs.",
+  "report_sections": [
+    {
+      "id": "findings",
+      "ask": "Headline findings, each backed by evidence"
+    },
+    {
+      "id": "evolution",
+      "ask": "How communication changed over time, in weekly steps, with phases"
+    },
+    {
+      "id": "people",
+      "ask": "How each colleague interacts with the person and how that changed, both directions"
+    },
+    {
+      "id": "views",
+      "ask": "How the team sees the person, and how the person sees them"
+    },
+    {
+      "id": "moments",
+      "ask": "Pivotal moments, with audio clip and transcript excerpt"
+    },
+    {
+      "id": "emotions",
+      "ask": "Tone, intent and complex emotions"
+    },
+    {
+      "id": "handling",
+      "ask": "How the person handles difficult moments; what worked and what did not"
+    },
+    {
+      "id": "language",
+      "ask": "Language use compared with the team"
+    },
+    {
+      "id": "strengths",
+      "ask": "Strengths to keep"
+    },
+    {
+      "id": "growth",
+      "ask": "Growth areas, each with a better alternative"
+    },
+    {
+      "id": "plan",
+      "ask": "Concrete recommendations with metrics to track"
+    },
+    {
+      "id": "method",
+      "ask": "Method, models, coverage, confidence and caveats"
+    }
+  ],
+  "evidence_rules": [
+    "Every finding, phase, relationship, growth area and pivotal moment carries at least one evidence item",
+    "Every evidence item resolves to a real turn, with a playable audio clip and a transcript excerpt",
+    "No evidence from excluded meetings or duplicate recordings",
+    "Quotes in the narrative appear in the transcripts"
+  ],
+  "analysis_layers": [
+    "speaker_id",
+    "fuse",
+    "network",
+    "context",
+    "answers",
+    "language",
+    "landing",
+    "top_moments",
+    "relational",
+    "evolution"
+  ],
+  "delivery": [
+    "Report opens locally with working play buttons",
+    "Cloud spend under the limit"
+  ]
+}

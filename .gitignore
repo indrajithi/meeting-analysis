@@ -1,0 +1,21 @@
+# Everything that can contain meeting content or credentials stays out of git.
+/meetings/
+/audio/
+analysis/work/
+analysis/report*/
+analysis/config.toml
+analysis/.env
+.env
+*.mp3
+*.wav
+*.m4a
+*.mp4
+fathom-sync/manifest*.json
+!fathom-sync/manifest.example.json
+fathom-sync/*.log
+
+# Regenerable
+analysis/.venv/
+**/__pycache__/
+fathom-sync/node_modules/
+.DS_Store

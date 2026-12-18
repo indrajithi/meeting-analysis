@@ -1,0 +1,29 @@
+[project]
+name = "meeting-analysis"
+version = "0.1.0"
+description = "Evidence-backed analysis of how one person communicates across recorded meetings"
+requires-python = ">=3.12"
+dependencies = [
+    "bertopic>=0.17.4",
+    "convokit>=5.0.0",
+    "duckdb>=2.0.1",
+    "en-core-web-sm",
+    "funasr>=1.4.29",
+    "librosa>=1.0.1",
+    "mlx-whisperx[diarize]>=0.1.15",
+    "modelscope>=1.40.3",
+    "openai>=3.67.0",
+    "opensmile>=2.6.0",
+    "pandas>=3.1.2",
+    "peft>=0.22.0",
+    "pyarrow>=26.0.1",
+    "python-dotenv>=1.2.4",
+    "ruptures>=1.1.10",
+    "sentence-transformers>=6.3.0",
+    "soundfile>=0.14.0",
+    "statsmodels>=0.15.0",
+    "wordfreq>=3.1.1",
+]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }

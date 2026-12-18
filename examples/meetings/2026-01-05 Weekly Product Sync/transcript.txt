@@ -1,0 +1,35 @@
+Weekly Product Sync - January 05
+VIEW RECORDING - 2 mins (No highlights): https://fathom.video/calls/123456789
+
+---
+
+0:03 - Sam Lee (acme)
+  Morning all. Alex, where are we on the export feature?
+
+0:09 - Alex Morgan (acme)
+  So, basically, I was looking at how the export job runs, and, you know, it pulls every row first and then filters, which is maybe why it is slow.
+
+0:24 - Sam Lee (acme)
+  OK, but is it going to ship this week?
+
+0:28 - Alex Morgan (acme)
+  Yes, by Thursday. One risk: large accounts time out. I can add paging today.
+  ACTION ITEM: Add paging to the export job - WATCH: https://fathom.video/calls/123456789?timestamp=28
+
+0:41 - Priya Nair (acme)
+  Paging works for me. Al, can you also tell support what changed?
+
+0:47 - Alex Morgan (acme)
+  I'll send them a note this afternoon.
+
+0:52 - Jordan Diaz (acme)
+  One concern from my side. If paging changes the file order, two customers will notice.
+
+1:01 - Alex Morgan (acme)
+  So your worry is the order. Fair. I'll keep the current sort and add a test for it.
+
+1:10 - Jordan Diaz (acme)
+  Good, that covers it.
+
+1:13 - Sam Lee (acme)
+  Great. Thanks Alex, that was clear.

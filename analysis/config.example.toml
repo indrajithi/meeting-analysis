@@ -1,0 +1,42 @@
+# Copy to analysis/config.toml and edit. config.toml is git-ignored: it names real people.
+
+[me]
+# The person the analysis is about, exactly as the recorder writes the name in transcripts.
+name = "Alex Morgan"
+# Nicknames colleagues use in the room. Used to find mentions and to tell the models who is meant.
+aliases = ["Al"]
+
+[team]
+# Frequent colleagues. Speech, listening and language measures compare [me] with this group.
+core = ["Sam Lee", "Priya Nair", "Jordan Diaz"]
+
+[meetings]
+# Folder names under meetings/ to leave out of every stage (personal conversations, tests).
+excluded = []
+# Second recordings of a session that is already present; counted once.
+duplicates = []
+# Workspace tags the recorder appends to display names, e.g. "Sam Lee (acme)". Stripped so each
+# person has one identity.
+org_suffixes = ["acme"]
+
+# Meeting types, by keyword in the title (case-insensitive). The first type that matches wins;
+# anything else becomes "one_to_one_or_adhoc". The type names below are used by the reports,
+# so keep the names and change only the keywords.
+[meeting_types]
+daily_checkin = ["daily check-in", "standup", "stand-up"]
+internal_debrief = ["debrief", "retro"]
+workshop = ["workshop", "onboarding", "dry run", "training"]
+client_or_planning = ["client", "planning", "rollout", "review"]
+
+# Meetings used to measure how reliable the labels are (see docs/PIPELINE.md, "Reliability checks").
+# Pick two or three contrasting meetings. Leave empty to skip the checks.
+[validation]
+local_check_meetings = []
+strong_check_meetings = []
+
+# Model choices. Any model your OpenRouter account and Ollama install can serve will work.
+[models]
+local_text = "gemma4-16k"
+cloud_text = "deepseek/deepseek-v4.1-flash"
+cloud_text_strong = "deepseek/deepseek-v4-pro"
+cloud_audio = "google/gemini-3.5-flash-lite"

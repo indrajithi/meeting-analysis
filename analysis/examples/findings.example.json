@@ -1,0 +1,191 @@
+{
+  "title": "Communication review, Jan–Mar 2026",
+  "prepared": "Prepared 2 Apr 2026 from 24 recorded meetings",
+  "headline": "One sentence that states the main finding.",
+  "summary": "Two or three short paragraphs. **Bold** and \"- \" bullet lists are supported.",
+  "key_figures": [
+    {
+      "value": "0.81",
+      "label": "of a fair share of talk time",
+      "cls": ""
+    },
+    {
+      "value": "31%",
+      "label": "of questions answered directly",
+      "cls": "r"
+    }
+  ],
+  "key_findings": [
+    {
+      "title": "Answers arrive late",
+      "body": "What the tables show, with the numbers.",
+      "evidence": [
+        {
+          "meeting_id": "2026-01-05 Weekly Product Sync",
+          "turn": 1
+        }
+      ]
+    }
+  ],
+  "evolution": {
+    "title": "How it changed",
+    "body": "The overall arc.",
+    "phases": [
+      {
+        "name": "Settling in",
+        "dates": "5–23 Jan",
+        "span": [
+          "2026-01-05",
+          "2026-01-23"
+        ],
+        "body": "What characterised this phase.",
+        "evidence": [
+          {
+            "meeting_id": "2026-01-05 Weekly Product Sync",
+            "turn": 3,
+            "turn_end": 4,
+            "note": "Answer first, then one risk and a fix."
+          }
+        ]
+      }
+    ]
+  },
+  "relationships_title": "Relationships, both directions",
+  "relationships": [
+    {
+      "person": "Sam Lee",
+      "role": "Team lead",
+      "summary": "One or two sentences.",
+      "their_view": "How they treat you, from the data.",
+      "your_view": "How you treat them.",
+      "trend": "What changed over time.",
+      "evidence": [
+        {
+          "meeting_id": "2026-01-05 Weekly Product Sync",
+          "turn": 1
+        }
+      ]
+    }
+  ],
+  "views": {
+    "title": "How you are seen, and how you see others",
+    "team_view": "…",
+    "your_view": "…",
+    "team_evidence": [
+      {
+        "meeting_id": "2026-01-05 Weekly Product Sync",
+        "turn": 1
+      }
+    ],
+    "your_evidence": [
+      {
+        "meeting_id": "2026-01-05 Weekly Product Sync",
+        "turn": 1
+      }
+    ]
+  },
+  "pivotal": [
+    {
+      "meeting_id": "2026-01-05 Weekly Product Sync",
+      "turn_start": 6,
+      "turn_end": 8,
+      "title": "A concern turned into a fix",
+      "what_happened": "…",
+      "why_it_matters": "…",
+      "evidence": []
+    }
+  ],
+  "emotions": {
+    "title": "Tone and feeling",
+    "body": "…",
+    "items": [
+      {
+        "emotion": "Uncertainty",
+        "who": "You",
+        "reading": "…",
+        "evidence": [
+          {
+            "meeting_id": "2026-01-05 Weekly Product Sync",
+            "turn": 1
+          }
+        ]
+      }
+    ]
+  },
+  "handling": {
+    "title": "How you handle pushback",
+    "body": "…",
+    "items": [
+      {
+        "title": "Offering an alternative works",
+        "body": "…",
+        "evidence": [
+          {
+            "meeting_id": "2026-01-05 Weekly Product Sync",
+            "turn": 3,
+            "turn_end": 4,
+            "note": "Answer first, then one risk and a fix."
+          }
+        ]
+      }
+    ]
+  },
+  "language": {
+    "title": "Language",
+    "body": "…",
+    "items": [
+      {
+        "title": "Fillers",
+        "body": "…",
+        "evidence": [
+          {
+            "meeting_id": "2026-01-05 Weekly Product Sync",
+            "turn": 1
+          }
+        ]
+      }
+    ]
+  },
+  "strengths": [
+    {
+      "title": "Commits with a date",
+      "body": "…",
+      "evidence": [
+        {
+          "meeting_id": "2026-01-05 Weekly Product Sync",
+          "turn": 3,
+          "turn_end": 4,
+          "note": "Answer first, then one risk and a fix."
+        }
+      ]
+    }
+  ],
+  "growth": [
+    {
+      "title": "Lead with the point",
+      "body": "…",
+      "better": "\"It ships Thursday. One risk: …\"",
+      "evidence": [
+        {
+          "meeting_id": "2026-01-05 Weekly Product Sync",
+          "turn": 1
+        }
+      ]
+    }
+  ],
+  "recommendations_title": "Practices, with what to track",
+  "recommendations": [
+    {
+      "title": "Answer first",
+      "practice": "What to do.",
+      "why": "The number behind it.",
+      "before": "What you said.",
+      "after": "A better version.",
+      "metric": "Share of questions answered directly."
+    }
+  ],
+  "method_notes": [
+    "**Data.** Which meetings, which were left out.",
+    "**Confidence.** What the reliability checks showed."
+  ]
+}
